@@ -247,4 +247,12 @@ async def fetch_session(session_id:ChatHtml):
             content={"content":datalist, "html":html}
         )
     except Exception as e:
+<<<<<<< HEAD
         print(e)
+=======
+        print(e)
+
+@router.post("/test/")
+def test_endpoint(data: str):
+    return JSONResponse(content={"received_data": data})
+>>>>>>> 040f4b1680efe6ea2d64fd1a21fe8d6f3880c4f0
