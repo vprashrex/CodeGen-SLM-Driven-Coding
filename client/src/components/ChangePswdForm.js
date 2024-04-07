@@ -21,6 +21,7 @@ const ChangePswdForm = (props) => {
         newpswd: password
       };
       Object.assign(data, props);
+      console.log(data)
       try {
         const response = await fetch('/changepwd', {
           method: 'POST',
