@@ -79,9 +79,18 @@ import redis
 import jwt
 from fastapi.responses import JSONResponse
 
+userLoggedin :bool
+userLoggedin = True
 
 router = APIRouter()
-r = redis.StrictRedis(host="localhost",port=6379,db=0)
+if userLoggedin == True:
+    r = redis.Redis(
+    host='redis-11647.c305.ap-south-1-1.ec2.cloud.redislabs.com',
+    port=11647,
+    password='ASDzwRLohrWAfAEWkz9I8FGMj0yw0S0F'
+)
+else:
+    r = redis.StrictRedis(host="localhost",port=6379,db=0)
 '''
 NOTE THIS IS FOR EXPERIMENTAL PURPOSE 
 you can remove the dict = {}
@@ -91,6 +100,11 @@ dicts = {}
 
 class ChatHtml(BaseModel):
     session_id: str
+
+if userLoggedin == True:
+    sessions = "mytestingsession"##user.email
+else:
+    sessions = "sessions"
 
 ############# DELETE SESSION_ID ##############
 
@@ -104,12 +118,12 @@ JS CODE LINE NO 500 TO 514 (main.js)
 async def remove_session(session:ChatHtml):
     try:
         r.delete(session.session_id)
-        retrieved_data = r.lrange("sessions", 0, -1) 
+        retrieved_data = r.lrange(sessions, 0, -1) 
         for i in retrieved_data:
             dicts = json.loads(i)
             for (k,v) in dicts.items():
                 if k == session.session_id:
-                    r.lrem("sessions",0,json.dumps({k:v}))
+                    r.lrem(sessions,0,json.dumps({k:v}))
     except Exception as e:
         print(e)
 
@@ -201,7 +215,7 @@ async def store_conv(conv: Conv):
 
         if check_session(session_id,title):
             session ={session_id:title} 
-            r.lpush("sessions", json.dumps(session))
+            r.lpush(sessions, json.dumps(session))
 
         r.hmset(session_id, {"title": title, "html": html, "time": timestamp, "userText": userText, })
         print("Current session_id is: ",session_id)
@@ -228,7 +242,7 @@ main : 437 - 455
 async def fetch_session(session_id:ChatHtml):
     try:
         datalist = []
-        retrieved_data = r.lrange("sessions", 0, -1) 
+        retrieved_data = r.lrange(sessions, 0, -1) 
         html = None
 
         for i in retrieved_data:
