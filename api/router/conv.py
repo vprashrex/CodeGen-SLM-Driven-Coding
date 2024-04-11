@@ -69,42 +69,44 @@ async def get_conv_id(conv_id: str):
 
 ############## CODE START ########################
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 from pydantic import BaseModel
 from fastapi.responses import JSONResponse
-import uuid
-import datetime
 import json
 import redis
-import jwt
 from fastapi.responses import JSONResponse
+from api.dependencies.dependency import user_data_context
+from fastapi.requests import Request
+import json
 
-userLoggedin :bool
-userLoggedin = True
 
 router = APIRouter()
-if userLoggedin == True:
-    r = redis.Redis(
-    host='redis-11647.c305.ap-south-1-1.ec2.cloud.redislabs.com',
-    port=11647,
-    password='ASDzwRLohrWAfAEWkz9I8FGMj0yw0S0F'
-)
-else:
-    r = redis.StrictRedis(host="localhost",port=6379,db=0)
-'''
-NOTE THIS IS FOR EXPERIMENTAL PURPOSE 
-you can remove the dict = {}
-'''
-dicts = {} 
+shared_state = redis.Redis(host="localhost",port=6379,db=3,decode_responses=True)
 
+@router.post("/codegen/redisRefresh")
+async def redis_set(request:Request,):
+    try:
+        if user_data_context == {}:
+            print("no cloud is wordking!")
+            shared_state.set("cloud","none")
+        else:
+            email = user_data_context["user_data"]
+            shared_state.set("cloud", email)
+    except Exception as e:
+        print(e)
+
+cloud = shared_state.get("cloud")
+if cloud == "none":
+    r = redis.StrictRedis(host="localhost", port=6379, db=0)    
+    sessions = "session"
+else:
+    sessions = cloud # email
+    print("cloud data : {}".format(cloud))
+    ## ADD REDIS CLOUD CODE HERE
+    
 
 class ChatHtml(BaseModel):
     session_id: str
-
-if userLoggedin == True:
-    sessions = "mytestingsession"##user.email
-else:
-    sessions = "sessions"
 
 ############# DELETE SESSION_ID ##############
 
@@ -115,17 +117,18 @@ JS CODE LINE NO 500 TO 514 (main.js)
 '''
 
 @router.post("/codegen/remove_session")
-async def remove_session(session:ChatHtml):
+async def remove_session(session:ChatHtml,):
     try:
         r.delete(session.session_id)
-        retrieved_data = r.lrange(sessions, 0, -1) 
+        retrieved_data = r.lrange("sessions", 0, -1) 
         for i in retrieved_data:
             dicts = json.loads(i)
             for (k,v) in dicts.items():
                 if k == session.session_id:
-                    r.lrem(sessions,0,json.dumps({k:v}))
+                    r.lrem("sessions",0,json.dumps({k:v}))
     except Exception as e:
         print(e)
+
 
 
 
@@ -146,7 +149,6 @@ JS CODE LINE 532 - 553
 async def session(chat_request:ChatHtml):
     try:
         print("current session : {}".format(chat_request.session_id))
-
         # EXTRACT THE HTML FROM THE PRESENT SESSION
         # SEND IT TO THE FRONTEND 
         htmlcode = r.hget(chat_request.session_id, "html")
@@ -155,7 +157,6 @@ async def session(chat_request:ChatHtml):
         else:
             html = None
         #print("code: ", html)
-
         return JSONResponse(
             content={"content":html},
             status_code=200
@@ -194,16 +195,13 @@ def check_session(session_id: str, title: str):
     '''
     check session id and title if it exist in database
     '''
-
     existing_session = r.hget(session_id,"title")
-
     if existing_session and existing_session.decode("utf-8") == title:
         return
     else:
         return True
     
-#
-
+# store session
 @router.post("/codegen/conv")
 async def store_conv(conv: Conv):
     try:
@@ -212,39 +210,27 @@ async def store_conv(conv: Conv):
         html = conv.html
         title = conv.title
         timestamp = conv.timestamp
-
         if check_session(session_id,title):
             session ={session_id:title} 
-            r.lpush(sessions, json.dumps(session))
-
+            
+            r.lpush("sessions", json.dumps(session))
         r.hmset(session_id, {"title": title, "html": html, "time": timestamp, "userText": userText, })
         print("Current session_id is: ",session_id)
-        
-        
-        
-
     except Exception as e:
         print(e)
+
+
+
 
 ################# FETCH ALL SESSION_IDS ON RESTART #############
 
 
-'''
-THIS FUNCTION WILL FETCH ALL THE SESSION ID PRESENT IN THE 
-REDIS DATABASE ALONG WITH TITLE
-
-main.js --> localrefresh()
-code line 421 - 459
-main : 437 - 455
-
-'''
 @router.post("/codegen/fetch_session")
 async def fetch_session(session_id:ChatHtml):
     try:
         datalist = []
-        retrieved_data = r.lrange(sessions, 0, -1) 
+        retrieved_data = r.lrange("sessions", 0, -1) 
         html = None
-
         for i in retrieved_data:
             dicts = json.loads(i)
             datalist.append(dicts)
@@ -254,10 +240,9 @@ async def fetch_session(session_id:ChatHtml):
                     if htmlcode is not None:
                         html = htmlcode.decode('utf-8')
         print("datalist: ",datalist)
-
-
         return JSONResponse(
             content={"content":datalist, "html":html}
         )
     except Exception as e:
         print(e)
+

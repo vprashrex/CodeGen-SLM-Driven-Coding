@@ -1,16 +1,14 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { Container, Row, Col } from "react-bootstrap";
 import contactImg from "../assets/img/contact-img.svg";
 import 'animate.css';
 import TrackVisibility from 'react-on-screen';
-
+import axios from "axios";
 export const Contact = () => {
   const formInitialDetails = {
-    firstName: '',
-    lastName: '',
+    username: '',
+    password: '',
     email: '',
-    phone: '',
-    message: ''
   }
   const [formDetails, setFormDetails] = useState(formInitialDetails);
   const [buttonText, setButtonText] = useState('Sign Up');
@@ -26,20 +24,26 @@ export const Contact = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setButtonText("Sending...");
-    let response = await fetch("http://localhost:5000/contact", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json;charset=utf-8",
-      },
-      body: JSON.stringify(formDetails),
-    });
+
+    const response = await axios.post(
+      "http://localhost:5000/signup",
+      JSON.stringify(formDetails).includes("formData")
+      ?formDetails.formData
+      : formDetails,
+      {
+        withCredentials: true
+      }
+    );
+
     setButtonText("Send");
     let result = await response.json();
     setFormDetails(formInitialDetails);
-    if (result.code == 200) {
-      setStatus({ succes: true, message: 'Message sent successfully'});
+    window.location.assign("http://localhost:3000/");
+    if (result.code === 200) {
+      setStatus({ success: true, message: 'Message sent successfully'});
+      
     } else {
-      setStatus({ succes: false, message: 'Something went wrong, please try again later.'});
+      setStatus({ success: false, message: result.error});
     }
   };
 
@@ -62,16 +66,13 @@ export const Contact = () => {
                 <form onSubmit={handleSubmit}>
                   <Row>
                     <Col size={12} sm={8} className="px-1">
-                      <input type="text" value={formDetails.firstName} placeholder="Full Name" onChange={(e) => onFormUpdate('firstName', e.target.value)} />
+                      <input type="text" value={formDetails.username} placeholder="Username" onChange={(e) => onFormUpdate('username', e.target.value)} />
                     </Col>
                     <Col size={12} sm={8} className="px-1">
-                      <input type="text" value={formDetails.lasttName} placeholder="UserName" onChange={(e) => onFormUpdate('lastName', e.target.value)}/>
+                      <input type="password" value={formDetails.password} placeholder="Password" onChange={(e) => onFormUpdate('password', e.target.value)}/>
                     </Col>
                     <Col size={12} sm={8} className="px-1">
                       <input type="email" value={formDetails.email} placeholder="Email Address" onChange={(e) => onFormUpdate('email', e.target.value)} />
-                    </Col>
-                    <Col size={12} sm={8} className="px-1">
-                      <input type="password" value={formDetails.phone} placeholder="Password" onChange={(e) => onFormUpdate('phone', e.target.value)}/>
                     </Col>
                     <Col size={12} sm={8} className="px-1" >
                       <button type="submit"><span>{buttonText}</span></button>
@@ -84,11 +85,14 @@ export const Contact = () => {
                     }
                   </Row>
                 </form>
-              </div>}
+                
+              </div>
+              }
             </TrackVisibility>
           </Col>
         </Row>
       </Container>
     </section>
+
   )
 }

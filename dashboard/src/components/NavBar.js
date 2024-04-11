@@ -1,16 +1,43 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Navbar, Nav, Container } from "react-bootstrap";
 import logo from '../assets/img/llm_logo.svg';
 import { HashLink } from 'react-router-hash-link';
 import {
   BrowserRouter as Router
 } from "react-router-dom";
+import Form from "./Form";
+import axios from "axios";
+import { createAvatar } from '@dicebear/core';
+import { adventurer  } from '@dicebear/collection';
+import { useAppContext } from "../context/AppContext";
+
 
 export const NavBar = () => {
 
   const [activeLink, setActiveLink] = useState('home');
   const [scrolled, setScrolled] = useState(false);
+  const [showModal, setShowModal] = useState(false)
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [avatarSvg, setAvatarSvg] = useState('');
 
+  const { userData, isUserLoggedIn, setIsUserLoggedIn } = useAppContext();
+
+
+  const logout = () => {
+    setIsUserLoggedIn(false);
+  };
+
+  const subscribe = () => {
+  };
+
+  useEffect(() => {
+    const avatar = createAvatar(adventurer , {
+      seed: "Kitty"
+    });
+    const svg = avatar.toString();
+    setAvatarSvg(svg);
+  }, []);
+  
   useEffect(() => {
     const onScroll = () => {
       if (window.scrollY > 50) {
@@ -23,7 +50,10 @@ export const NavBar = () => {
     window.addEventListener("scroll", onScroll);
 
     return () => window.removeEventListener("scroll", onScroll);
-  }, [])
+  }, []);
+
+
+  
 
   const onUpdateActiveLink = (value) => {
     setActiveLink(value);
@@ -53,8 +83,34 @@ export const NavBar = () => {
               <HashLink to='#connect'>
                 <button className="vvd"><span>Sign up</span></button>
               </HashLink>
-              <button className="vvd sign-in"><span>Sign in</span></button>
+
+              {isUserLoggedIn ? (
+                <div>
+                  <img
+                    className="userIcon"
+                    style={{ position: "relative", width: "100px" }}
+                    src={`data:image/svg+xml;utf8,${encodeURIComponent(avatarSvg)}`}
+                    alt="Avatar"
+                    onClick={(e) =>{
+                      e.stopPropagation()
+                      setShowDropdown(!showDropdown)
+                    }
+                  }
+                  />
+                  {showDropdown && (
+                    <div className="dropdown-menu">
+                      <button onClick={logout}>Logout</button>
+                      <button onClick={subscribe}>Subscribe</button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <button onClick={() => setShowModal(true)} className="vvd sign-in" style={{ height: "40px", padding: "6px 20px 20px 20px", border: "1.5px solid #ffff" }}><span>Sign in</span></button>
+              )}
+
+              {showModal && <Form onClose={() => setShowModal(false)} />}
             </span>
+
           </Navbar.Collapse>
         </Container>
       </Navbar>
