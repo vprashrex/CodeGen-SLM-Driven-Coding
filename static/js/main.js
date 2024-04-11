@@ -422,6 +422,25 @@ var chat_hist_cont = document.getElementById("chat-history");
 let globalDiv
 
 
+async function refreshRedis() {
+    const sendmsgoptions = {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"   
+        }
+    };
+
+    try {
+        await fetch(`${currentPath}/redisRefresh`, sendmsgoptions);
+    }
+    
+    catch (error) {
+        console.error("Error:", error);
+    }
+}
+
+refreshRedis()
+
 async function localRefresh() {
     var sessionID = sessionStorage.getItem("present_session");
     going.next = false;
@@ -437,6 +456,7 @@ async function localRefresh() {
             }
         )
     };
+    
 
     try {
         const resp = await fetch(`${currentPath}/fetch_session`, sendmsgoptions);

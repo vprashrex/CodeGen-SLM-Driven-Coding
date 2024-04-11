@@ -206,16 +206,11 @@ async def store_conv(conv: Conv):
 
         r.hmset(session_id, {"title": title, "html": html, "time": timestamp, "userText": userText, })
         print("Current session_id is: ",session_id)
-        
-        
-        
-
     except Exception as e:
         print(e)
 
+
 ################# FETCH ALL SESSION_IDS ON RESTART #############
-
-
 '''
 THIS FUNCTION WILL FETCH ALL THE SESSION ID PRESENT IN THE 
 REDIS DATABASE ALONG WITH TITLE

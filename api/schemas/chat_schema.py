@@ -17,3 +17,4 @@ class AskResponse(BaseModel):
 
 class ChatRequest(BaseModel):
     prompt:str
+

@@ -4,8 +4,29 @@ import 'animate.css';
 import TrackVisibility from 'react-on-screen';
 import { ArrowRightCircle } from 'react-bootstrap-icons';
 import Typewriter from "typewriter-effect";
+import React, { useState,useEffect } from "react";
+import { useAppContext } from "../context/AppContext";
+import axios from 'axios';
 
 export const Banner = () => {
+  const { userData, isUserLoggedIn, setIsUserLoggedIn } = useAppContext();
+  
+  const handleClick = async (url) => {
+    try {
+      const headers = {
+        "Content-Type": "application/json",
+        "userData": JSON.stringify(userData)
+      };
+      await axios.get("http://localhost:8000/redis-cloud", { headers });  
+      window.location.assign(url);
+      
+    } catch (error) {
+      // Handle any errors
+      console.error('Error:', error);
+    }
+  };
+  
+
   return (
     <section className="banner" id="home">
       <Container>
@@ -33,9 +54,12 @@ export const Banner = () => {
                 </h1>
                 
                 <span className="code-gen">
-                  <button onClick={() => window.location.href="http://127.0.0.1:8000/codegen"} className="vvd"><span>CodeGen <ArrowRightCircle size={25} /></span></button>
-                  <button style={{marginLeft:'80px'}} onClick={() => window.location.href="http://127.0.0.1:8000/autocomplete"} className="vvd"><span>Code AutoComplete <ArrowRightCircle size={25} /></span></button>
-
+                  <button onClick={() => handleClick("http://127.0.0.1:8000/codegen")} className="vvd">
+                    <span>CodeGen <ArrowRightCircle size={25} /></span>
+                  </button>
+                  <button style={{ marginLeft: '80px' }} onClick={() => handleClick("http://127.0.0.1:8000/autocomplete")} className="vvd">
+                    <span>Code AutoComplete <ArrowRightCircle size={25} /></span>
+                  </button>
                 </span>
               </div>}
             </TrackVisibility>
