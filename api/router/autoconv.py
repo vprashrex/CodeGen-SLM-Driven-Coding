@@ -76,12 +76,32 @@ import uuid
 import datetime
 import json
 import redis
-import jwt
 from fastapi.responses import JSONResponse
-
+from api.dependencies.dependency import user_data_context
+from fastapi.requests import Request
 
 router = APIRouter()
-r = redis.StrictRedis(host="localhost",port=6379,db=1)
+
+shared_state = redis.Redis(host="localhost",port=6379,db=3,decode_responses=True)
+
+@router.post("/autocomplete/redisRefresh")
+async def redis_set(request:Request,):
+    try:
+        if user_data_context == {}:
+            print("no cloud is wordking!")
+            shared_state.set("cloud","none")
+        else:
+            email = user_data_context["user_data"]
+            shared_state.set("cloud", email)
+    except Exception as e:
+        print(e)
+
+cloud = shared_state.get("cloud")
+if cloud == "none":
+    r = redis.StrictRedis(host="localhost",port=6379,db=1)
+else:
+    print("cloud data : {}".format(cloud))
+    ## ADD REDIS CLOUD CODE HERE
 
 '''
 NOTE THIS IS FOR EXPERIMENTAL PURPOSE 

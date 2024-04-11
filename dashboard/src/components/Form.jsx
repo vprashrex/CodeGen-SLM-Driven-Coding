@@ -29,7 +29,7 @@ function Form({ onClose }) {
         }
       );
       
-      return response.data; // Return the response data
+      window.location.assign("http://localhost:3000/");
     } catch (error) {
       console.error('Error:', error);
       throw error; // Rethrow the error to handle it elsewhere

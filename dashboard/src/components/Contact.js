@@ -3,6 +3,7 @@ import { Container, Row, Col } from "react-bootstrap";
 import contactImg from "../assets/img/contact-img.svg";
 import 'animate.css';
 import TrackVisibility from 'react-on-screen';
+import axios from "axios";
 export const Contact = () => {
   const formInitialDetails = {
     username: '',
@@ -23,16 +24,21 @@ export const Contact = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setButtonText("Sending...");
-    let response = await fetch("http://localhost:5000/signup", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json;charset=utf-8",
-      },
-      body: JSON.stringify(formDetails),
-    });
+
+    const response = await axios.post(
+      "http://localhost:5000/signup",
+      JSON.stringify(formDetails).includes("formData")
+      ?formDetails.formData
+      : formDetails,
+      {
+        withCredentials: true
+      }
+    );
+
     setButtonText("Send");
     let result = await response.json();
     setFormDetails(formInitialDetails);
+    window.location.assign("http://localhost:3000/");
     if (result.code === 200) {
       setStatus({ success: true, message: 'Message sent successfully'});
       

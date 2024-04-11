@@ -27,5 +27,4 @@ user_data_context = {}
 @router.get("/redis-cloud", response_class=HTMLResponse)
 async def redis_cloud(request: Request):
     user_data = request.headers.get("userData")
-    print(user_data)
     user_data_context["user_data"] = user_data

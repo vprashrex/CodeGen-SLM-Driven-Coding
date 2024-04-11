@@ -127,10 +127,9 @@ router.post('/signup', async (req, res) => {
             path: "/",
             secure: true,
             sameSite: "none",
-          };
+        };
       
-        res.status(200).cookie("token", token, options).json({ success: true });
-
+        res.status(200).cookie("jwtoken", token, options).json({ success: true });
 
         // Return success message
         res.status(201).json({ message: "User registered successfully" });

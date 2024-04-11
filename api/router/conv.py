@@ -77,29 +77,32 @@ import redis
 from fastapi.responses import JSONResponse
 from api.dependencies.dependency import user_data_context
 from fastapi.requests import Request
-from contextvars import ContextVar
+import json
 
 
 router = APIRouter()
 shared_state = redis.Redis(host="localhost",port=6379,db=3,decode_responses=True)
 
 @router.post("/codegen/redisRefresh")
-async def redis_set(request:Request):
+async def redis_set(request:Request,):
     try:
-        if user_data_context["user_data"] is not None:
-            print(user_data_context)
-            email = user_data_context["email"]
-            shared_state.set("cloud", f'{{"email": "{email}"}}')
+        if user_data_context == {}:
+            print("no cloud is wordking!")
+            shared_state.set("cloud","none")
         else:
-            shared_state.set("cloud",False)
+            email = user_data_context["user_data"]
+            shared_state.set("cloud", email)
     except Exception as e:
         print(e)
 
 cloud = shared_state.get("cloud")
-if not cloud:
+if cloud == "none":
     r = redis.StrictRedis(host="localhost", port=6379, db=0)    
+    sessions = "session"
 else:
-    print(cloud)
+    sessions = cloud # email
+    print("cloud data : {}".format(cloud))
+    ## ADD REDIS CLOUD CODE HERE
     
 
 class ChatHtml(BaseModel):
@@ -125,6 +128,7 @@ async def remove_session(session:ChatHtml,):
                     r.lrem("sessions",0,json.dumps({k:v}))
     except Exception as e:
         print(e)
+
 
 
 

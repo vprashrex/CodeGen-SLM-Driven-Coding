@@ -431,7 +431,7 @@ async function refreshRedis() {
     };
 
     try {
-        await fetch(`${currentPath}/redisRefresh`, sendmsgoptions);
+        const response = await fetch(`${currentPath}/redisRefresh`, sendmsgoptions);
     }
     
     catch (error) {

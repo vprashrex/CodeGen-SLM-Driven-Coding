@@ -15,7 +15,7 @@ export const Banner = () => {
     try {
       const headers = {
         "Content-Type": "application/json",
-        "userData": JSON.stringify(userData)
+        "userData":userData["email"]
       };
       await axios.get("http://localhost:8000/redis-cloud", { headers });  
       window.location.assign(url);
