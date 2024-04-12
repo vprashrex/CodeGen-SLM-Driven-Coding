@@ -6,10 +6,11 @@ import {
   BrowserRouter as Router
 } from "react-router-dom";
 import Form from "./Form";
-import axios from "axios";
 import { createAvatar } from '@dicebear/core';
-import { adventurer  } from '@dicebear/collection';
+import { funEmoji } from '@dicebear/collection';
 import { useAppContext } from "../context/AppContext";
+import Dropdown from 'react-bootstrap/Dropdown';
+import axios from "axios";
 
 
 export const NavBar = () => {
@@ -23,16 +24,16 @@ export const NavBar = () => {
   const { userData, isUserLoggedIn, setIsUserLoggedIn } = useAppContext();
 
 
-  const logout = () => {
+  const logout = async () => {
+    await axios.post(
+      "http://localhost:5000/loggedout",
+    );
     setIsUserLoggedIn(false);
   };
 
-  const subscribe = () => {
-  };
-
   useEffect(() => {
-    const avatar = createAvatar(adventurer , {
-      seed: "Kitty"
+    const avatar = createAvatar(funEmoji , {
+      seed: "Peanut"
     });
     const svg = avatar.toString();
     setAvatarSvg(svg);
@@ -86,23 +87,28 @@ export const NavBar = () => {
 
               {isUserLoggedIn ? (
                 <div>
-                  <img
-                    className="userIcon"
-                    style={{ position: "relative", width: "100px" }}
-                    src={`data:image/svg+xml;utf8,${encodeURIComponent(avatarSvg)}`}
-                    alt="Avatar"
-                    onClick={(e) =>{
-                      e.stopPropagation()
-                      setShowDropdown(!showDropdown)
+
+                  <Dropdown>
+                    <Dropdown.Toggle variant="success" id="dropdown-basic" size="sm" style={{background:"transparent",border:"1px solid transparent"}}>
+                      <img
+                      className="userIcon"
+                      style={{ position: "relative", width: "80px",marginLeft:"20px"}}
+                      src={`data:image/svg+xml;utf8,${encodeURIComponent(avatarSvg)}`}
+                      alt="Avatar"
+                      onClick={(e) =>{
+                        
+                        setShowDropdown(true)
+                      }
                     }
-                  }
-                  />
-                  {showDropdown && (
-                    <div className="dropdown-menu">
-                      <button onClick={logout}>Logout</button>
-                      <button onClick={subscribe}>Subscribe</button>
-                    </div>
-                  )}
+                    />
+                    </Dropdown.Toggle>
+              
+                    <Dropdown.Menu>
+                      <Dropdown.Item onClick={(e) => logout()}>Logout</Dropdown.Item>
+                    </Dropdown.Menu>
+                  </Dropdown>
+                  
+                  
                 </div>
               ) : (
                 <button onClick={() => setShowModal(true)} className="vvd sign-in" style={{ height: "40px", padding: "6px 20px 20px 20px", border: "1.5px solid #ffff" }}><span>Sign in</span></button>
@@ -110,7 +116,8 @@ export const NavBar = () => {
 
               {showModal && <Form onClose={() => setShowModal(false)} />}
             </span>
-
+            
+            
           </Navbar.Collapse>
         </Container>
       </Navbar>
