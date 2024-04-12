@@ -25,7 +25,7 @@ export const Contact = () => {
     e.preventDefault();
     setButtonText("Sending...");
 
-    const response = await axios.post(
+    await axios.post(
       "http://localhost:5000/signup",
       JSON.stringify(formDetails).includes("formData")
       ?formDetails.formData
@@ -34,17 +34,10 @@ export const Contact = () => {
         withCredentials: true
       }
     );
-
     setButtonText("Send");
-    let result = await response.json();
     setFormDetails(formInitialDetails);
     window.location.assign("http://localhost:3000/");
-    if (result.code === 200) {
-      setStatus({ success: true, message: 'Message sent successfully'});
-      
-    } else {
-      setStatus({ success: false, message: result.error});
-    }
+
   };
 
   return (

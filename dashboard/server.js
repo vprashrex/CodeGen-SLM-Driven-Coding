@@ -103,6 +103,8 @@ const mailer = (email, otp) => {
     });
 }
 
+
+
 router.post('/signup', async (req, res) => {
     try {
         const { username, email, password } = req.body;
@@ -128,11 +130,10 @@ router.post('/signup', async (req, res) => {
             secure: true,
             sameSite: "none",
         };
-      
-        res.status(200).cookie("jwtoken", token, options).json({ success: true });
 
-        // Return success message
-        res.status(201).json({ message: "User registered successfully" });
+        res.cookie("jwtoken", token, options);
+        res.json({ message: "User registered successfully" });
+
     } catch (err) {
         console.error(err.message);
         res.status(500).json({ error: "Failed to register user" });
@@ -144,6 +145,15 @@ router.post('/signup', async (req, res) => {
 router.get('/loggedin',authenticate, (req,res) => {
     console.log("Hello "+ req.username);
     res.json({data: {"username":req.username,"subscribe":req.subscribe,"email":req.email}});
+});
+
+
+// logged out
+
+router.post('/loggedout', (req,res) => {
+
+    res.clearCookie("jwtoken")
+    res.json({message: "logged out sucessfuly"});
 });
 
 

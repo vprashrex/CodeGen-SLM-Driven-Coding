@@ -161,9 +161,9 @@ span.navbar-text {
 }
 /* CODEGEN BUTTON */
 span.code-gen{
-  display: flex;
-  padding-inline-end: 20px;
+  display: inline-flex;
 }
+
 .code-gen button{
   font-weight: 700;
   color: #fff;

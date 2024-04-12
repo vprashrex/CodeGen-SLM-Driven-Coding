@@ -55,10 +55,10 @@ export const Banner = () => {
                 
                 <span className="code-gen">
                   <button onClick={() => handleClick("http://127.0.0.1:8000/codegen")} className="vvd">
-                    <span>CodeGen <ArrowRightCircle size={25} /></span>
+                    <span>CodeGen</span>
                   </button>
-                  <button style={{ marginLeft: '80px' }} onClick={() => handleClick("http://127.0.0.1:8000/autocomplete")} className="vvd">
-                    <span>Code AutoComplete <ArrowRightCircle size={25} /></span>
+                  <button style={{ marginLeft: '60px' }} onClick={() => handleClick("http://127.0.0.1:8000/autocomplete")} className="vvd">
+                    <span >Code AutoComplete </span>
                   </button>
                 </span>
               </div>}
